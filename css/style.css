@@ -639,7 +639,7 @@ body::after {
 @media (min-width: 980px) and (max-height: 720px) { .extras__note { display: none; } }
 
 /* ==========================================================================
-   BLACK FRIDAY · selo (medalhão) + subtítulo + selo compacto do CTA final
+   OFERTA DA CAMPANHA · selo (escudo) + subtítulo + selo compacto do CTA final (placa)
    Preto fosco, vermelho vibrante, cinza e detalhes brancos. Sem brilho nem cromado.
    ========================================================================== */
 :root {
@@ -652,10 +652,8 @@ body::after {
 }
 .hero__copy { text-align: center; }
 
-/* ----- SELO (h1): medalhão centralizado com "asas" de linhas ----- */
+/* ----- SELO (h1): calendário centralizado com "asas" de linhas ----- */
 .bseal { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 22px); margin: 4px 0 0; font-weight: 400; }
-.bseal__emblem { flex: none; display: block; width: clamp(184px, 50vw, 200px); height: auto; overflow: visible; filter: drop-shadow(0 22px 30px rgba(0, 0, 0, .9)); will-change: transform; }
-@media (min-width: 980px) { .bseal__emblem { width: clamp(214px, 16.5vw, 250px); } }
 .bseal::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: min(560px, 100%); height: 320px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 45, 52, .2), transparent); pointer-events: none; }
 .bseal__sr, .black__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* asas: linha cinza que nasce do nada, losango branco junto ao selo e traço vermelho por baixo */
@@ -664,17 +662,103 @@ body::after {
 .bseal__wing::after { content: ""; position: absolute; right: 9%; top: 7px; width: 38%; height: 1px; background: var(--neon); box-shadow: 0 0 10px rgba(255, 45, 52, .9); }
 .bseal__wing--r { transform: scaleX(-1); }
 
-/* partes do medalhão (SVG) */
-.bs-ring { font: 800 11px var(--f-body); letter-spacing: .2em; fill: #b9b9c1; }
-.bs-ring .rd { fill: var(--neon); }
-.bs-esq { font: 900 15px/1 var(--f-display); letter-spacing: 6px; fill: var(--neon); filter: drop-shadow(0 0 5px rgba(255, 45, 52, .75)); }
-.bs-blk { font: 900 49px/1 var(--f-display); letter-spacing: 2px; fill: url(#bsSteel); }
-.bs-uni { font: 800 7.4px var(--f-body); letter-spacing: 3.1px; fill: #b9b9c1; }
-.bs-uni .rd { fill: var(--neon); }
-.bs-spin { transform-origin: 120px 120px; animation: bsSpin 22s linear infinite; }
-.bs-spin--rev { animation-duration: 30s; animation-direction: reverse; }
-.bs-spin--slow { animation-duration: 120s; }
-@keyframes bsSpin { to { transform: rotate(360deg); } }
+/* ----- calendário do selo: rasga "dezembro" (31/12) e mostra "janeiro" com o mote dentro -----
+   Tudo em "em": o tamanho do selo muda só pelo font-size de .bcal. Anima só transform/opacity, uma única vez (nada gira em
+   laço) e toca de novo no clique/toque. A folha de dezembro são duas metades com borda serrilhada que se afastam. */
+.bcal { position: relative; flex: none; width: 21em; height: 17.2em; margin: 1.15em 0 .3em; font-size: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; will-change: transform; }
+@media (min-width: 980px) { .bcal { font-size: clamp(14px, 1.08vw, 16px); } }
+@media (max-width: 560px) { .bcal { font-size: clamp(12px, 3.4vw, 14px); } .bseal__wing { display: none; } }
+.bcal__pg { position: absolute; inset: 0; border-radius: 1.7em; background: #0a0a0b; box-shadow: 0 0 0 1.5px #34343a; }
+.bcal__pg::before, .bcal__pg::after { content: ""; position: absolute; inset: .55em; border: .3em dotted #5e5e66; border-radius: 1.25em; pointer-events: none; }
+.bcal__pg::after { border-color: var(--neon); -webkit-mask: linear-gradient(115deg, transparent 50%, #000 50% 76%, transparent 76%); mask: linear-gradient(115deg, transparent 50%, #000 50% 76%, transparent 76%); }
+.bcal__jan .bcal__pg { box-shadow: 0 0 0 1.5px #34343a, 0 1.6em 2.6em rgba(0, 0, 0, .85); }
+.bcal__in { position: absolute; inset: 1.4em; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #3a3a40; border-radius: 1em; background: var(--hatch), #0c0c0d; }
+.bcal__hd { flex: none; display: flex; align-items: center; justify-content: center; height: 3em; background: var(--neon); color: #fff; font: 900 1.15em/1 var(--f-display); letter-spacing: .36em; text-indent: .36em; text-transform: uppercase; }
+.bcal__bd { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--f-display); text-transform: uppercase; text-align: center; }
+.bcal__bt { flex: none; padding-bottom: .75em; font: 800 .56em/1 var(--f-body); letter-spacing: .6em; text-indent: .6em; text-transform: uppercase; text-align: center; color: #b9b9c1; }
+.bcal__bt i { font-style: normal; color: var(--neon); }
+.bcal__d, .bcal__n { font-weight: 900; line-height: .86; background: linear-gradient(180deg, var(--steel-hi) 0%, #c3c3c9 52%, #8b8b94 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.bcal__d { padding: .03em .04em; font-size: 7.2em; letter-spacing: .01em; }
+.bcal__w { margin-top: .75em; font: 800 .68em/1 var(--f-body); letter-spacing: .5em; text-indent: .5em; color: var(--steel); }
+.bcal__c { margin-bottom: .2em; font-weight: 900; font-size: 1.05em; line-height: 1; letter-spacing: .42em; text-indent: .42em; color: var(--neon); text-shadow: 0 0 .55em rgba(255, 45, 52, .7); }
+.bcal__n { padding: .04em .04em; font-size: 5em; letter-spacing: .03em; }
+.bcal__band { display: inline-flex; align-items: center; gap: .55em; margin-top: .45em; padding: .5em 1.5em .5em 1.2em; background: var(--neon); color: #fff; font-weight: 900; font-size: 1.1em; line-height: 1; letter-spacing: .34em; clip-path: polygon(0 0, 100% 0, calc(100% - .55em) 50%, 100% 100%, 0 100%, .55em 50%); }
+.bcal__ico { flex: none; width: .8em; height: .95em; }
+.bcal__ring { position: absolute; z-index: 3; top: -.95em; width: .95em; height: 2.2em; border-radius: .5em; background: linear-gradient(90deg, #6a6a72, #ececf0 46%, #80808a); box-shadow: 0 .2em .45em rgba(0, 0, 0, .7); }
+.bcal__ring--l { left: 22%; }
+.bcal__ring--r { right: 22%; }
+/* camadas: janeiro embaixo, as duas metades de dezembro por cima, argolas na frente */
+.bcal__jan { position: absolute; inset: 0; z-index: 1; transform: scale(.94); }
+.bcal__half { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.bcal__half--a { clip-path: polygon(0 0, 100% 0, 100% 58.8%, 92% 59.4%, 83% 52.7%, 75% 57.3%, 67% 50.9%, 58% 54.2%, 50% 46.8%, 42% 50.4%, 33% 43.7%, 25% 48.3%, 17% 41.9%, 8% 45.2%, 0 40.8%); } /* 0,8 pt a mais: as duas metades se sobrepõem e não aparece fresta antes do rasgo */
+.bcal__half--b { clip-path: polygon(0 40%, 8% 44.4%, 17% 41.1%, 25% 47.5%, 33% 42.9%, 42% 49.6%, 50% 46%, 58% 53.4%, 67% 50.1%, 75% 56.5%, 83% 51.9%, 92% 58.6%, 100% 58%, 100% 100%, 0 100%); }
+/* o mote de janeiro começa escondido e entra depois do rasgo */
+.bcal__c, .bcal__n, .bcal__band { opacity: 0; }
+.bcal__c { transform: translateY(.5em); }
+.bcal__n { transform: scale(1.3); }
+.bcal__band { transform: scaleX(.3); }
+.bcal__ck { stroke-dasharray: 16; stroke-dashoffset: 16; }
+/* linha do tempo (~3,3 s): 1,3 s dezembro parado · rasga (tensão, depois cai) · janeiro assenta · COMECE · 2027 · PROTEGIDO · check */
+.bcal.is-go .bcal__half--a { animation: bcalA 1.15s 1.3s forwards; }
+.bcal.is-go .bcal__half--b { animation: bcalB 1.15s 1.3s forwards; }
+.bcal.is-go .bcal__jan { animation: bcalJan .8s cubic-bezier(.2, .8, .2, 1) 1.4s forwards; }
+.bcal.is-go .bcal__c { animation: bcalShow .5s ease-out 1.85s forwards; }
+.bcal.is-go .bcal__n { animation: bcalShow .65s cubic-bezier(.2, .9, .25, 1) 2s forwards; }
+.bcal.is-go .bcal__band { animation: bcalShow .55s cubic-bezier(.2, .8, .2, 1) 2.4s forwards; }
+.bcal.is-go .bcal__ck { animation: bcalDraw .45s ease-out 2.8s forwards; }
+@keyframes bcalA { 0% { transform: none; animation-timing-function: ease-out; } 10% { transform: translate(-.35em, -.3em) rotate(-1.8deg); animation-timing-function: ease-in-out; } 20% { transform: translate(.12em, -.12em) rotate(.7deg); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .45); } 100% { transform: translate(-8em, -12em) rotate(-34deg); opacity: 0; } }
+@keyframes bcalB { 0% { transform: none; animation-timing-function: ease-out; } 10% { transform: translate(.35em, .3em) rotate(1.6deg); animation-timing-function: ease-in-out; } 20% { transform: translate(-.12em, .12em) rotate(-.6deg); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .45); } 100% { transform: translate(7em, 10em) rotate(28deg); opacity: 0; } }
+@keyframes bcalJan { to { transform: none; } }
+@keyframes bcalShow { to { opacity: 1; transform: none; } }
+@keyframes bcalDraw { to { stroke-dashoffset: 0; } }
+/* "reduzir movimento": mostra direto janeiro com o mote */
+@media (prefers-reduced-motion: reduce) {
+  .bcal__half { display: none; }
+  .bcal__jan { transform: none; animation: none !important; }
+  .bcal__c, .bcal__n, .bcal__band { opacity: 1; transform: none; animation: none !important; }
+  .bcal__ck { stroke-dashoffset: 0; animation: none !important; }
+}
+
+/* ----- HERO: título à esquerda, preço em destaque e calendário pequeno (a composição aprovada em 2026-12-03) ----- */
+.hero__copy--l { text-align: left; }
+.hh1 { margin-top: 1.1rem; max-width: 8.8em; font-family: var(--f-head); font-weight: 900; font-size: clamp(2.35rem, 9.4vw, 3.4rem); line-height: 1.02; letter-spacing: -.035em; color: #fff; text-wrap: balance; }
+.hh1 em { display: block; font-style: normal; color: var(--neon); }
+@media (min-width: 980px) { .hh1 { margin-top: 1.1rem; font-size: clamp(2.9rem, 4vw, 3.9rem); line-height: 1; } }
+.hsub { margin-top: 1.2rem; max-width: 34ch; font-size: clamp(1rem, 1.5vw, 1.18rem); line-height: 1.45; color: var(--muted); }
+.hoffer { margin-top: 1.6rem; }
+.hprice { display: flex; align-items: center; gap: clamp(16px, 3vw, 28px); }
+.hprice p { margin: 0; }
+.hprice__main { display: flex; flex-direction: column; }
+.hprice__main small { font: 800 .72rem/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: #cfcfd6; }
+.hprice__main b { display: flex; align-items: baseline; gap: .1em; margin-top: .3rem; font-family: var(--f-head); font-weight: 900; font-size: clamp(3.6rem, 15vw, 5.2rem); line-height: .9; letter-spacing: -.04em; color: #fff; text-shadow: 0 0 34px rgba(255, 45, 52, .45); }
+.hprice__main i { font-style: normal; font-size: .36em; letter-spacing: 0; color: #e8e8ec; text-shadow: none; }
+.hprice__side { display: flex; flex-direction: column; gap: .3rem; padding-left: clamp(16px, 3vw, 28px); border-left: 1px solid rgba(255, 255, 255, .16); }
+.hprice__side s { font-size: .95rem; line-height: 1; color: #8d8d96; text-decoration-color: var(--neon); text-decoration-thickness: 2px; }
+.hprice__side strong { font-family: var(--f-head); font-weight: 900; font-size: clamp(1.75rem, 7vw, 2.3rem); line-height: 1; letter-spacing: -.02em; color: var(--neon); }
+.hprice__side span { font-size: .9rem; line-height: 1; color: var(--muted); }
+.hcal { display: flex; align-items: center; gap: 22px; margin-top: 1.5rem; }
+.hcal__txt { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+.hcal__txt small { font: 800 .72rem/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.hcal__txt b { font-weight: 800; font-size: 1.05rem; line-height: 1.1; color: #fff; }
+.hcal__replay { display: inline-flex; align-items: center; gap: .45em; padding: 4px 0; background: none; border: 0; color: #e8e8ec; font: 600 .86rem/1 var(--f-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hcal__replay:hover { color: #fff; }
+.hcal__replay:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; border-radius: 4px; }
+.hoffer .black__note { margin-top: 1.1rem; }
+/* calendário pequeno: mesmo desenho e mesma animação, só "JANEIRO / 2027 / PROTEGIDO" (o "COMECE" já é o título) */
+.bcal--mini { width: 8.8em; height: 10.2em; margin: .85em 0 0; font-size: 14px; }
+.bcal--mini .bcal__pg { border-radius: 1em; }
+.bcal--mini .bcal__pg::before, .bcal--mini .bcal__pg::after { display: none; }
+.bcal--mini .bcal__in { inset: 0; border-radius: 1em; }
+.bcal--mini .bcal__hd { height: 2.3em; font-size: .85em; letter-spacing: .3em; text-indent: .3em; }
+.bcal--mini .bcal__c, .bcal--mini .bcal__bt, .bcal--mini .bcal__w { display: none; }
+.bcal--mini .bcal__d { font-size: 4.2em; }
+.bcal--mini .bcal__n { font-size: 2.7em; }
+.bcal--mini .bcal__band { gap: .4em; margin-top: .55em; padding: 0; background: none; clip-path: none; font: 800 .74em/1 var(--f-body); letter-spacing: .2em; color: #cfcfd6; }
+.bcal--mini .bcal__ico { width: .9em; height: 1.05em; }
+.bcal--mini .bcal__ring { top: -.95em; width: .7em; height: 1.35em; border-radius: .4em; }
+.bcal--mini .bcal__ring--l { left: 22%; }
+.bcal--mini .bcal__ring--r { right: 22%; }
+@media (max-width: 560px) { .bcal--mini { font-size: 13px; } .hcal { gap: 18px; } }
 
 /* ----- SUBTÍTULO ----- */
 .black { margin: 1.1rem auto 0; max-width: 36rem; }
@@ -684,6 +768,7 @@ body::after {
 .black__lead span { display: block; }
 .black__lead b { font-weight: 900; font-size: 1.3em; line-height: .8; letter-spacing: .01em; color: #fff; }
 .black__lead em { font-style: normal; color: var(--neon); text-shadow: 0 0 26px rgba(255, 45, 52, .5); }
+.black__pay b { font-size: 2.05em; line-height: .78; vertical-align: -.05em; text-shadow: 0 0 34px rgba(255, 45, 52, .5); } /* "R$ 50": o número que a oferta destaca */
 .black__note { margin-top: 10px; font-size: .75rem; line-height: 1.3; color: var(--muted); }
 /* preço "De / Por" (valor antigo riscado em vermelho) e prazo da oferta */
 .black__deal { display: flex; align-items: flex-end; justify-content: center; gap: clamp(14px, 4vw, 22px); margin-top: 14px; font-family: var(--f-display); text-transform: uppercase; line-height: 1; }
@@ -699,19 +784,22 @@ body::after {
 
 /* ----- selo compacto no CTA final (placa fosca com filete cinza/vermelho) ----- */
 .blackbar {
-  --cut: 16px;
+  --cut: 16px; --tag: 34px;
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%;
-  margin: -10px 0 34px; padding: 15px 32px 15px;
+  margin: -10px 0 34px; padding: 15px 32px 15px calc(32px + var(--tag));
   background: var(--edge);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
 .blackbar::before { content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--hatch), var(--matte); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
-.blackbar::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--neon), var(--neon)) 24px 0 / 64px 3px no-repeat, linear-gradient(var(--neon), var(--neon)) calc(100% - 24px) 100% / 64px 3px no-repeat; }
+.blackbar::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--neon), var(--neon)) calc(100% - 24px) 100% / 64px 3px no-repeat; }
+/* faixa vermelha lateral com o mês, lida de baixo para cima (a placa do selo) */
+.blackbar__tag { position: absolute; left: 0; top: 0; bottom: 0; width: var(--tag); display: flex; align-items: center; justify-content: center; background: var(--neon); color: #fff; font: 900 .78rem/1 var(--f-display); letter-spacing: .32em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
 .blackbar__brand { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 2px 14px; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: 1; }
 .blackbar__e { font-size: 1.15rem; letter-spacing: .34em; color: var(--neon); text-shadow: 0 0 16px rgba(255, 45, 52, .5); }
 .blackbar__b { padding: .04em 0; font-size: 2.8rem; letter-spacing: .06em; background: linear-gradient(180deg, var(--steel-hi) 0%, #c3c3c9 52%, #8b8b94 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .85)); }
-.blackbar__u { font-family: var(--f-body); font-size: .7rem; font-weight: 800; letter-spacing: .4em; color: var(--steel); }
+.blackbar__u { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-body); font-size: .7rem; font-weight: 800; letter-spacing: .4em; color: var(--steel); }
+.blackbar__ico { flex: none; width: 20px; height: 24px; }
 .blackbar__deal { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 16px; font-family: var(--f-head); font-weight: 800; font-size: clamp(1.02rem, 2.4vw, 1.2rem); line-height: 1.2; letter-spacing: -.01em; color: #f2f2f4; text-wrap: balance; }
 .blackbar__deal b { display: inline-block; padding: .06em 0; font-family: var(--f-display); font-weight: 900; font-size: 1.9em; line-height: .85; vertical-align: -.12em; color: #fff; }
 .blackbar__deal em { font-style: normal; color: var(--neon); text-shadow: 0 0 22px rgba(255, 45, 52, .45); }
@@ -719,7 +807,7 @@ body::after {
 .blackbar__sep { flex: none; width: 8px; height: 8px; background: #fff; transform: rotate(45deg); box-shadow: 0 0 10px rgba(255, 255, 255, .6); }
 .blackbar__note { font-size: .72rem; line-height: 1.3; color: var(--muted); }
 .blackbar__note b { font-weight: 800; color: #fff; }
-@media (max-width: 560px) { .blackbar { --cut: 14px; width: 100%; margin: -6px 0 28px; padding: 13px 16px; } .blackbar__sep { display: none; } .blackbar__b { font-size: 2.4rem; } .blackbar__e { font-size: 1rem; } }
+@media (max-width: 560px) { .blackbar { --cut: 14px; --tag: 28px; width: 100%; margin: -6px 0 28px; padding: 13px 16px 13px calc(16px + var(--tag)); } .blackbar__tag { font-size: .68rem; } .blackbar__sep { display: none; } .blackbar__b { font-size: 2.4rem; } .blackbar__e { font-size: 1rem; } }
 
 /* ==========================================================================
    FUNDO DO HERO · preto fosco com textura + luz (branco e vermelho) que segue o cursor
@@ -833,3 +921,256 @@ body.is-modal { overflow: hidden; }
 .wamodal .fsuccess { padding-top: 6px; }
 @media (max-width: 560px) { .wamodal { align-items: flex-end; padding: 0; } .wamodal__box { width: 100%; border-radius: 22px 22px 0 0; max-height: 94svh; } }
 @media (prefers-reduced-motion: reduce) { .wamodal__box { animation: none; } }
+
+/* ==========================================================================
+   VISUAL V3 (aprovado em 2026-12-03 a partir da "Unimotos-Carros-Preview-v3"): primeira dobra CLARA (nav branco com o
+   logo em placa escura, herói claro, cartão do formulário branco) e o restante escuro. Tudo escopado em body.v3 — a
+   /black/ não usa essa classe. Mantém o nosso calendário animado (.bcal), as fontes do site e a barra fixa do celular.
+   ========================================================================== */
+body.v3{--red:#ff3542;--ink:#101114;--muted:#a6a7ae;margin:0;background:#101114;color:#f7f7f8;font-family:Manrope,Arial,sans-serif;line-height:1.55;overflow-x:hidden;cursor:auto}
+body.v3 *,body.v3 *:before,body.v3 *:after{box-sizing:border-box}
+body.v3 [hidden]{display:none!important}body.v3 a{color:inherit;text-decoration:none}body.v3 button,body.v3 input{font:inherit}body.v3 button{cursor:pointer}body.v3 svg{vertical-align:middle}body.v3 .container{width:min(100% - 48px,1200px);max-width:1200px;margin-inline:auto}body.v3 .skip{position:absolute;left:12px;top:-80px;z-index:99}body.v3 .skip:focus{top:12px}body.v3 .cursor,body.v3 .progress{display:none}
+body.v3 .nav{position:relative;inset:auto;height:auto;padding-top:0;background:#101114;border-bottom:1px solid #ffffff12;z-index:5}
+body.v3 .nav__inner{min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:24px}body.v3 .brand-logo{width:184px;height:auto;display:block}body.v3 .nav__links{display:flex;gap:28px;font-size:13px;font-weight:700;color:#c2c2c8}body.v3 .nav__links a:hover{color:white}
+body.v3 .hero{position:relative;min-height:0;background:radial-gradient(ellipse at 12% 55%,#35171c 0,transparent 52%),#101114;padding:54px 0 38px;overflow:hidden}
+body.v3 .hero__fx,body.v3 .hero__vignette,body.v3 .formscene__shield{display:none}
+body.v3 .hero__inner{display:grid;grid-template-columns:1.25fr 1fr;gap:36px 70px;align-items:center;position:relative}
+body.v3 .hero__copy{width:auto;max-width:none;text-align:left;display:block;min-width:0}
+body.v3 .pill,body.v3 .eyebrow{display:flex;align-items:center;gap:8px;color:#ff5964;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.8px;margin:0 0 14px;padding:0;border:0;background:none}
+body.v3 .pill__dot{width:7px;height:7px;border-radius:50%;background:#ff3542}
+body.v3 .hh1{font-family:Urbanist,Arial,sans-serif;font-size:clamp(30px,3.5vw,46px);line-height:1.08;letter-spacing:-.04em;margin:0 0 18px;max-width:none;white-space:nowrap;font-weight:800;color:white}
+body.v3 .hh1 em{display:block;color:#ff4955;font-style:normal}
+body.v3 .hsub{font-size:16px;color:#c2c2c8;max-width:500px;margin:0 0 25px}
+body.v3 .hoffer{display:block;margin:0}
+body.v3 .hprice{display:flex;align-items:center;gap:24px;margin-bottom:22px}body.v3 .hprice p{margin:0}
+body.v3 .hprice__main small{display:block;font-size:12px;color:#c6c6cc;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+body.v3 .hprice__main b{display:block;font-family:Urbanist,Arial,sans-serif;font-size:78px;line-height:1;letter-spacing:-4px;color:#fff;text-shadow:none}
+body.v3 .hprice__main i{font-size:30px;font-style:normal;letter-spacing:0;margin-right:5px}
+body.v3 .hprice__side{border-left:1px solid #ffffff30;padding-left:24px;display:grid;gap:0;font-size:13px;color:#b8b8bf}
+body.v3 .hprice__side strong{font-size:28px;color:#ff4955;line-height:1.1}
+body.v3 .hcal{display:flex;align-items:center;gap:20px;margin:0 0 12px}
+body.v3 .hcal__txt{display:grid;gap:3px;font-size:14px}
+body.v3 .hcal__txt small{color:#aaaab0;text-transform:uppercase;letter-spacing:1px;font-size:10px}
+body.v3 .hcal__replay{border:0;background:none;color:#c2c2c8;text-align:left;padding:4px 0;font-size:11px}
+body.v3 .black__note{font-size:11px;color:#a6a7ae;margin:0}
+body.v3 .hero__formwrap{width:100%;max-width:420px;justify-self:end;position:relative;min-width:0;scroll-margin-top:20px}
+body.v3 .aform{position:relative;width:100%;max-width:none;min-height:0;padding:30px;border-radius:22px;background:#070708;border:1px solid #232428;box-shadow:0 24px 60px rgba(0,0,0,.38);text-align:left}
+body.v3 .aform__steps{display:block;min-height:0}
+body.v3 .aform__title,body.v3 .wamodal__title{font-family:Urbanist,Arial,sans-serif;font-size:30px;letter-spacing:-.9px;line-height:1.15;margin:0 0 6px;color:#fff}
+body.v3 .aform__sub,body.v3 .wamodal__sub{color:#b0b0b8;font-size:13px;margin:0 0 20px}
+body.v3 .field{display:block;margin:0 0 14px;min-width:0}
+body.v3 .field label{display:block;color:#e2e2e6;font-size:12px;font-weight:700;margin:0 0 6px}
+body.v3 .field input{display:block;width:100%;height:48px;padding:0 13px;border:1px solid #2e2f35;border-radius:8px;background:#121214;color:#fff;font-size:16px;outline-offset:3px}
+body.v3 .field input::placeholder{color:#9b9ba4}
+body.v3 .field input:focus{border-color:#ff4955;outline:1px solid #ff4955}
+body.v3 .field__err{font-size:11px;color:#ff8087;display:none}
+body.v3 .field.is-error .field__err,body.v3 .field.has-error .field__err,body.v3 .field.is-invalid .field__err,body.v3 .field--error .field__err{display:block}
+body.v3 .plate{border:1px solid #c5c5c5;border-radius:7px;overflow:hidden;background:#f4f4f2;max-width:none}
+body.v3 .plate__top{background:#2853bb;color:white;padding:3px 11px;display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:3px}
+body.v3 .plate__top i{width:20px;height:12px;background:linear-gradient(0deg,#f7d94a 0 50%,#26984a 50%);border-radius:2px}
+body.v3 .plate input{height:48px;border:0;border-radius:0;background:#f4f4f2;color:#171719;text-align:center;letter-spacing:5px;text-transform:uppercase;font-weight:800;font-size:24px}
+body.v3 .plate input::placeholder{color:#939398}
+body.v3 .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+body.v3 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:13px 22px;border-radius:9px;border:1px solid transparent;font-size:14px;font-weight:800;line-height:1.25;text-align:center}
+body.v3 .btn--primary{background:#ed2938;color:white;border-color:#ed2938;box-shadow:none}
+body.v3 .btn--primary:hover{background:#cf1c2b}
+body.v3 .btn--ghost{border-color:#666;background:transparent;color:#fff}
+body.v3 .form__nav{margin:18px 0 0}body.v3 .form__nav .btn,body.v3 .wamodal__go{width:100%;min-height:54px}
+body.v3 .form__ticks{display:flex;flex-wrap:wrap;gap:6px 15px;list-style:none;padding:0;margin:13px 0;font-size:11px;color:#c5c5cc}
+body.v3 .form__ticks svg{color:#ff5964;width:14px;height:14px}
+body.v3 .form__legal{font-size:10px;color:#a6a7ae;line-height:1.5;margin:10px 0}
+body.v3 .aform__wa{font-size:12px;display:block;margin-top:12px;color:#c2c2c8}
+body.v3 .aform__wa span{color:#fff;font-weight:800}
+body.v3 .aform__wa svg{width:14px}
+body.v3 .perks-wrap{grid-column:1/-1;width:100%;max-width:none;display:block}
+body.v3 .perks{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0;padding:18px 0;background:#202125;border:1px solid #36373d;border-radius:14px;box-shadow:none}
+body.v3 .perk{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;color:#fff;font-size:14px;font-weight:700;border-right:1px solid #414248}
+body.v3 .perk:last-child{border:0}
+body.v3 .perk__ico{color:#ff5964;display:grid;place-items:center}
+body.v3 .perk br{display:none}
+body.v3 .extras{background:none;border:0;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 2.2fr;align-items:center;gap:8px 24px}
+body.v3 .extras__title{font-weight:800;font-size:16px;margin:0}
+body.v3 .extras__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0;padding:0}
+body.v3 .extra{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#c2c2c8;background:none;border:0}
+body.v3 .extra__ico{color:#ff5964}
+body.v3 .extra__logo{width:65px;height:auto;max-height:38px;object-fit:contain}
+body.v3 .extras__note{grid-column:1/-1;font-size:10px;color:#a6a7ae;margin:0;position:static}
+body.v3 .marquee{display:none}
+body.v3 .section{padding:76px 0;position:relative}
+body.v3 .section__head{margin:0 0 30px;text-align:left;max-width:740px}
+body.v3 .h2,body.v3 .final__title{font-family:Urbanist,Arial,sans-serif;font-size:clamp(32px,4vw,50px);line-height:1.12;letter-spacing:-1.6px;font-weight:800;margin:0;color:inherit}
+body.v3 .hl{color:#ff4955}
+body.v3 #beneficios,body.v3 .how{background:#f5f5f4;color:#17181b}
+body.v3 #beneficios .eyebrow,body.v3 .how .eyebrow{color:#b51f2c}
+body.v3 #beneficios .hl,body.v3 .how .hl{color:#c62231}
+body.v3 .bnf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+body.v3 .card{border:1px solid #dedee0;border-radius:14px;padding:24px;background:#fff;box-shadow:none;min-height:0;color:#191a1d;display:block}
+body.v3 .card__icon,body.v3 .cov__ico{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;background:#fce7e9;color:#bd2633;margin-bottom:16px}
+body.v3 .card h3{font-size:18px;line-height:1.35;margin:0;font-weight:800}
+body.v3 .cover{background:#17181c;color:white}
+body.v3 .cov__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;padding:0;margin:0}
+body.v3 .cov__item{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid #35363d;border-radius:10px;background:#202126;font-size:15px;font-weight:700}
+body.v3 .cov__ico{flex:0 0 40px;height:40px;margin:0;background:#38252b;color:#ff6670}
+body.v3 .cover-note{color:#b1b1b8;font-size:12px;margin:16px 0 26px}
+body.v3 .cover__band{display:flex;align-items:center;justify-content:space-between;gap:22px;background:#24252a;border:1px solid #414249;color:white;padding:26px}
+body.v3 .card__wide-copy .card__icon{display:none}
+body.v3 .card__wide-copy h3{font-size:26px;margin-bottom:5px}
+body.v3 .card__wide-copy p{font-size:13px;color:#c1c1c7;margin:0;max-width:680px}
+body.v3 .cover__band .btn{flex-shrink:0}
+body.v3 .styles{padding:76px 0;background:#101114;overflow:hidden}
+body.v3 .styles__head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:25px}
+body.v3 .styles__hint{color:#aaaab0;font-size:13px;max-width:270px;margin:0}
+body.v3 .styles__rail{width:min(100% - 48px,1200px);margin:auto;overflow:auto;scrollbar-color:#555 #222;padding:0;scroll-snap-type:none}
+body.v3 .styles__track{display:flex;gap:14px;width:max-content;padding:0 0 12px}
+body.v3 .scard{display:flex;flex-direction:column;position:relative;width:230px;min-width:230px;min-height:245px;padding:20px;background:#1b1c20;border:1px solid #34353b;border-radius:14px;gap:12px;justify-content:space-between;color:#fff}
+body.v3 .scard:hover{border-color:#ff4955}
+body.v3 .scard__num{font-size:11px;color:#ff6570;font-weight:800;letter-spacing:1px}
+body.v3 .scard__glyph{height:75px;width:100%;color:#e0e0e4}
+body.v3 .scard__body strong{display:block;font-size:20px;line-height:1.2}
+body.v3 .scard__body em{display:block;font-size:12px;font-style:normal;color:#b0b0b8;margin-top:6px}
+body.v3 .scard__go{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px;color:#ff6973;font-weight:800}
+body.v3 .scard__go svg{width:17px;height:17px}
+body.v3 .styles__bar{display:none}
+body.v3 .road{display:none}
+body.v3 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;padding:0;margin:0}
+body.v3 .step{background:white;border:1px solid #dedee0;border-radius:14px;padding:22px}
+body.v3 .step__n{font-size:34px;line-height:1;color:#c62231;font-weight:800}
+body.v3 .step h3{font-size:18px;margin:14px 0 8px}
+body.v3 .step p{font-size:13px;color:#5c5d64;margin:0}
+body.v3 .faq{background:#17181c}
+body.v3 .faq__grid{display:grid;grid-template-columns:1fr 1.6fr;gap:55px;align-items:start}
+body.v3 .faq__lead{color:#b6b6bd;font-size:15px}
+body.v3 .acc__item{border-bottom:1px solid #414249}
+body.v3 .acc__q{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;min-height:58px;background:none;border:0;color:#f5f5f6;padding:17px 0;font-size:15px;font-weight:800}
+body.v3 .acc__q i:before{content:'+';font-style:normal;font-size:24px;color:#ff6570}
+body.v3 .acc__q[aria-expanded=true] i:before{content:'−'}
+body.v3 .final{position:relative;background:radial-gradient(ellipse at 50% 100%,#39191e,transparent 70%),#101114;padding:72px 0;text-align:center;overflow:hidden}
+body.v3 .final__rings{display:none}
+body.v3 .final .eyebrow{justify-content:center}
+body.v3 .final__sub{color:#b8b8bf;font-size:15px;margin:15px auto 25px;max-width:600px}
+body.v3 .footer{background:#0c0d0f;padding:38px 0 20px;color:#b3b3bb;font-size:13px}
+body.v3 .footer__inner{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}
+body.v3 .footer h4{color:white;margin:0 0 10px}
+body.v3 .footer p{margin:7px 0}
+body.v3 .footer__legal{border-top:1px solid #333;margin-top:24px;padding-top:16px;font-size:11px}
+body.v3 .stats__grid,body.v3 .reviews__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:850px){body.v3 .hero__inner{gap:28px}body.v3 .hero__formwrap{max-width:none}body.v3 .hh1{font-size:clamp(30px,6.4vw,44px)}body.v3 .aform{padding:22px}body.v3 .steps{grid-template-columns:repeat(2,1fr)}body.v3 .perk{font-size:12px;padding:8px;gap:7px}body.v3 .extras{grid-template-columns:1fr}body.v3 .faq__grid{gap:24px}}
+@media(max-width:640px){body.v3 .container,body.v3 .styles__rail{width:calc(100% - 32px)}body.v3 .nav__inner{min-height:64px}body.v3 .brand-logo{width:155px}body.v3 .nav__links{display:none}body.v3 .hero{padding:28px 0}body.v3 .hero__inner{grid-template-columns:1fr;gap:24px}body.v3 .hh1{font-size:40px;letter-spacing:-1.6px;white-space:normal}body.v3 .hsub{font-size:14px;margin-bottom:18px}body.v3 .hprice__main b{font-size:60px}body.v3 .hprice{margin-bottom:15px}body.v3 .aform{padding:20px}body.v3 .perks{grid-template-columns:repeat(2,1fr);padding:6px}body.v3 .perk{justify-content:flex-start;padding:10px}body.v3 .perk:nth-child(2){border:0}body.v3 .extras__grid{grid-template-columns:repeat(2,1fr)}body.v3 .extra{justify-content:flex-start}body.v3 .section,body.v3 .styles,body.v3 .final{padding:46px 0}body.v3 .bnf-grid,body.v3 .cov__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.v3 .card{padding:16px}body.v3 .card h3{font-size:15px}body.v3 .cov__item{font-size:12px;padding:10px;gap:7px}body.v3 .cov__ico{flex-basis:28px;height:28px}body.v3 .cov__ico svg{width:18px;height:18px}body.v3 .cover__band,body.v3 .styles__head{display:block}body.v3 .cover__band .btn{margin-top:15px;width:100%}body.v3 .styles__hint{margin-top:10px}body.v3 .step{padding:15px}body.v3 .step h3{font-size:16px}body.v3 .faq__grid{grid-template-columns:1fr;gap:0}body.v3 .footer__inner{grid-template-columns:1fr 1fr}body.v3 .footer__brand{grid-column:1/-1}body.v3 .stats__grid,body.v3 .reviews__grid{grid-template-columns:1fr}}
+/* V2 — continuidade visual escura e benefícios compactos */
+body.v3 .hero{padding:40px 0 24px}
+body.v3 .hero__inner{row-gap:24px}
+body.v3 .perks{padding:8px 0;background:#191a1e;border-color:#33343a;border-radius:12px}
+body.v3 .perk{padding:14px 12px;font-size:13px;border-color:#303036}
+body.v3 .perk__ico{color:#ff4955}
+body.v3 .extras{margin-top:15px}
+body.v3 #beneficios{background:#141416;color:#f7f7f8;padding:56px 0 60px;border-top:1px solid #ffffff0d}
+body.v3 #beneficios .section__head{text-align:center;margin:0 auto 30px;max-width:880px}
+body.v3 #beneficios .eyebrow{justify-content:center;color:#ff6570;margin-bottom:10px}
+body.v3 #beneficios .h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-1.1px;line-height:1.15}
+body.v3 #beneficios .hl{color:#ff4955}
+body.v3 #beneficios .bnf-grid{gap:14px}
+body.v3 #beneficios .bnf{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;column-gap:15px;row-gap:5px;align-content:center;align-items:start;padding:22px 20px;min-height:116px;background:#1c1c20;border:1px solid #303036;border-radius:13px;color:#fff;box-shadow:none;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+body.v3 #beneficios .card__icon{grid-row:1/3;width:48px;height:48px;margin:0;background:#32191e;color:#ff5964;border-radius:11px}
+body.v3 #beneficios .card__icon svg{width:24px;height:24px}
+body.v3 #beneficios .bnf h3{font-size:16px;font-weight:800;line-height:1.3;margin:0;align-self:end}
+body.v3 #beneficios .bnf p{font-size:12px;line-height:1.5;margin:0;color:#b8b8c0}
+@media(hover:hover) and (pointer:fine){body.v3 #beneficios .bnf:hover{border-color:#a93b46;background:#222126;box-shadow:0 5px 24px #ff293d0b}}
+body.v3 .cover{background:#101114}
+body.v3 .styles{background:#141416;border-top:1px solid #ffffff0d}
+body.v3 .faq{background:#141416}
+body.v3 .reviews{background:#f5f5f4;color:#17181b}
+body.v3 .reviews .eyebrow,body.v3 .reviews .hl{color:#c62231}
+@media(max-width:950px){body.v3 #beneficios .bnf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){body.v3 .hero{padding:26px 0 22px}body.v3 .perk{padding:9px 8px;font-size:12px}body.v3 #beneficios{padding:38px 0 42px}body.v3 #beneficios .section__head{margin-bottom:22px}body.v3 #beneficios .bnf-grid{grid-template-columns:1fr;gap:9px}body.v3 #beneficios .bnf{padding:15px;min-height:84px;grid-template-columns:42px minmax(0,1fr);column-gap:12px}body.v3 #beneficios .card__icon{width:42px;height:42px}body.v3 #beneficios .bnf h3{font-size:15px}}
+@media(prefers-reduced-motion:reduce){body.v3 #beneficios .bnf{transition:none}}
+/* V3 — primeira dobra clara, seção de benefícios escura */
+body.v3 .nav{background:#fff;color:#17181b;border-bottom:1px solid #e9e7e8}
+body.v3 .nav .wordmark{display:inline-flex;align-items:center;background:none;border-radius:0;padding:0}
+body.v3 .nav .brand-logo{width:184px}
+body.v3 .nav__links{color:#44464c}
+body.v3 .nav__links a:hover{color:#c51f2e}
+body.v3 .hero{background:radial-gradient(ellipse at 7% 46%,#fce9eb 0%,transparent 49%),linear-gradient(135deg,#fafafa,#f2f2f3);color:#191a1e;padding:46px 0 30px}
+body.v3 .hero .pill{color:#b82030}
+body.v3 .hero .hh1{color:#17181b}
+body.v3 .hero .hh1 em{color:#c51f2e}
+body.v3 .hero .hsub{color:#51535a}
+body.v3 .hero .hprice__main small{color:#55565d}
+body.v3 .hero .hprice__main b{color:#17181b}
+body.v3 .hero .hprice__main i{color:#17181b}
+body.v3 .hero .hprice__side{border-color:#d3c8ca;color:#55565d}
+body.v3 .hero .hprice__side s{color:#7b7c83}
+body.v3 .hero .hprice__side span{color:#55565d}
+body.v3 .hero .hprice__side strong{color:#c51f2e}
+body.v3 .hero .bcal--mini .bcal__jan .bcal__pg{box-shadow:0 0 0 1.5px #34343a,0 .6em 1.4em rgba(38,18,23,.3)}
+body.v3 .hero .hcal__txt{color:#202126}
+body.v3 .hero .hcal__txt b{color:#202126}
+body.v3 .hero .hcal__txt small,body.v3 .hero .hcal__replay,body.v3 .hero .black__note{color:#62636a}
+body.v3 .hero .hcal__replay:hover{color:#b82030}
+body.v3 .hero .perks{background:#fff;border-color:#e2e0e2;box-shadow:0 4px 18px #21192108}
+body.v3 .hero .perk{color:#25262b;border-color:#e3e1e3}
+body.v3 .hero .perk__ico,body.v3 .hero .extra__ico{color:#c51f2e}
+body.v3 .hero .extra{color:#45464d}
+body.v3 .hero .extras__title{color:#25262b}
+body.v3 .hero .extras__note{color:#62636a}
+body.v3 #beneficios{background:#141416;color:#f7f7f8;border-top:0}
+@media(max-width:640px){body.v3 .hero{padding:28px 0 24px}body.v3 .nav .brand-logo{width:145px}}
+/* modal do WhatsApp, botão flutuante e faixa final (mesmo tratamento escuro da prévia) */
+body.v3 .wafloat{position:fixed;bottom:22px;right:22px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#178348;color:white;z-index:20}
+body.v3 .wamodal{position:fixed;inset:0;display:grid;place-items:center;z-index:100;padding:16px;overflow:auto}
+body.v3 .wamodal__backdrop{position:absolute;inset:0;background:#000b}
+body.v3 .wamodal__box{position:relative;width:min(100%,460px);background:#070708;padding:28px;border:1px solid #2a2b30;border-radius:20px;max-height:calc(100dvh - 32px);overflow:auto}
+body.v3 .wamodal__x{position:absolute;right:12px;top:8px;background:none;border:0;color:white;font-size:28px}
+body.v3 .fsuccess{text-align:center;padding:20px 0}
+body.v3 .acc__a p{font-size:14px;color:#bcbcc3;margin:0;padding:0 12px 19px 0}
+@media(max-width:640px){body.v3 .wafloat{bottom:18px;right:14px;width:48px;height:48px}body.v3 .final__ctas .btn{width:100%}}
+body.v3 .final__ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+/* faixa final: cartão arredondado da prévia (desliga o recorte em cantos e a aba vermelha lateral da versão anterior) */
+body.v3 .blackbar{display:block;max-width:800px;margin:0 auto 25px;border:1px solid #4e3035;border-radius:15px;background:#21191d;padding:22px;clip-path:none}
+body.v3 .blackbar::before,body.v3 .blackbar::after{display:none}
+body.v3 .blackbar__tag{position:static;width:auto;display:block;transform:none;writing-mode:horizontal-tb;background:none;font:800 10px/1.2 var(--f-body);text-transform:uppercase;letter-spacing:2px;color:#ff6570}
+body.v3 .blackbar__deal{margin:10px 0}
+body.v3 .blackbar__note{font-size:11px;color:#bcbcc3;margin:8px 0 0}
+@media(max-width:560px){body.v3 .blackbar{width:auto;margin:0 auto 22px;padding:18px 16px}}
+/* V3 — correções: neutraliza regras antigas do site que a prévia (que não tinha esta folha de estilos) nunca teve */
+body.v3 .hero__inner { grid-template-areas: none; grid-template-rows: none; }
+body.v3 .hero__copy, body.v3 .hero__formwrap { grid-area: auto; align-self: center; padding-bottom: 0; }
+body.v3 .perks-wrap { grid-area: auto; grid-column: 1 / -1; align-self: auto; }
+@media (max-width: 850px) { body.v3 .hero__inner { grid-template-columns: 1fr; } }
+body.v3 .form__ticks .ico { width: 14px; height: 14px; padding: 0; border-radius: 0; background: none; color: #ff5964; }
+body.v3 .cov { background: none; color: inherit; border-radius: 0; padding: 0; box-shadow: none; }
+body.v3 .cov__item--more { background: #202126; color: #fff; border-color: #35363d; }
+body.v3 .cov__item--more .cov__ico { background: #38252b; color: #ff6670; }
+body.v3 .scard { flex: 0 0 230px; height: auto; overflow: visible; isolation: auto; scroll-snap-align: start; justify-content: space-between; background: #1b1c20; transition: border-color .2s; }
+body.v3 .scard:hover { transform: none; box-shadow: none; border-color: #ff4955; }
+body.v3 .scard__num { position: static; font: 800 11px/1 var(--f-body); letter-spacing: 1px; color: #ff6570; -webkit-text-stroke: 0; }
+body.v3 .scard__glyph { position: static; height: 75px; width: 100%; color: #e0e0e4; transition: none; }
+body.v3 .scard:hover .scard__glyph { color: #e0e0e4; transform: none; }
+body.v3 .scard__body strong { font-family: var(--f-head); font-size: 20px; line-height: 1.2; letter-spacing: 0; }
+body.v3 .scard__body em { font-size: 12px; line-height: 1.5; color: #b0b0b8; margin-top: 6px; }
+body.v3 .scard__go { align-self: auto; padding: 0; border: 0; border-radius: 0; background: none; font-size: 12px; color: #ff6973; }
+body.v3 .scard:hover .scard__go { background: none; border: 0; }
+body.v3 .scard--cta { background: #1b1c20; border-color: #34353b; }
+body.v3 .scard--cta .scard__num { font-size: 11px; color: #ff6570; -webkit-text-stroke: 0; }
+body.v3 .scard--cta .scard__body em { color: #b0b0b8; }
+body.v3 .scard--cta .scard__go { background: none; color: #ff6973; border: 0; }
+body.v3 .steps { padding-left: 0; border-left: 0; }
+body.v3 .step { opacity: 1; }
+body.v3 .step::before { display: none; }
+body.v3 .step__n { font-family: var(--f-head); -webkit-text-stroke: 0; }
+body.v3 .step p { max-width: none; }
+body.v3 .acc__q i::before, body.v3 .acc__q[aria-expanded=true] i::before { content: ""; font-size: 0; color: inherit; }
+/* V3 — linha "Benefícios sem pagar nada!" sobre o fundo claro: texto escuro e logo do Grupo Zelo (branco) escurecido */
+body.v3 .hero .extra__label { color: #45464d; }
+body.v3 .hero .extra__logo { filter: brightness(0); opacity: .62; }
+/* V3 — borda do formulário: uma luz vermelha percorre a borda e só aparece na metade de cima/direita. Ela nasce no canto superior
+   esquerdo, passa pelo superior direito e some ao chegar no inferior direito; faz a volta "invisível" por baixo/esquerda e reaparece
+   no canto de cima. Um anel de 3px (máscara) leva um gradiente cônico que gira (--aformAng); um triângulo (TL, TR, BR) esconde o resto. */
+@property --aformAng { syntax: '<angle>'; inherits: false; initial-value: 325deg; }
+body.v3 .aform { border: 0; }
+body.v3 .aform::before { content: ""; position: absolute; inset: 0; height: auto; padding: 3px; border-radius: 22px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--aformAng), transparent 0deg 285deg, rgba(255, 45, 52, .5) 312deg, #ff2d34 338deg, #ff5a61 352deg, #ff9aa0 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  clip-path: polygon(0 0, 100% 0, 100% 100%); animation: aformAng 8s linear infinite; }
+@keyframes aformAng { from { --aformAng: 325deg; } to { --aformAng: 685deg; } }
+@media (prefers-reduced-motion: reduce) { body.v3 .aform::before { display: none; } }

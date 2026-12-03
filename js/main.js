@@ -633,6 +633,15 @@
       .fromTo(perks, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .6, stagger: .1 }, 1.0);
     if (priceBadge) heroTl.to(priceBadge, { scale: 1, rotation: 2, duration: .9, ease: 'back.out(2)' }, 1.1);
 
+    // ----- SELO (calendário): um clique/toque rasga dezembro de novo (a animação é só CSS, ligada pela classe .is-go) -----
+    const replayCal = (cal) => {
+      cal.classList.remove('is-go');
+      void cal.offsetWidth; // força o navegador a "zerar" as animações antes de religar
+      cal.classList.add('is-go');
+    };
+    $$('.bcal').forEach((cal) => cal.addEventListener('click', () => replayCal(cal)));
+    $$('.hcal__replay').forEach((btn) => btn.addEventListener('click', () => { const cal = btn.closest('.hcal').querySelector('.bcal'); if (cal) replayCal(cal); }));
+
     // ----- FUNDO DO HERO: luz (branco + vermelho) que segue o cursor; no toque ela passeia sozinha -----
     const fx = $('#heroFx');
     if (fx) {
@@ -668,7 +677,7 @@
 
       const hero = $('#hero');
       const shield = $('.formscene__shield');
-      const seals = $$('.bseal__emblem');
+      const seals = $$('.bcal');
       hero.addEventListener('pointermove', (e) => {
         const r = hero.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width - .5;
@@ -704,7 +713,7 @@
 
     // ----- marquee: acelera com a velocidade do scroll -----
     const track = $('#marqueeTrack');
-    const loop = gsap.to(track, { xPercent: -25, ease: 'none', duration: 43.7, repeat: -1 }); // a duração acompanha a largura do grupo (linha da oferta + benefícios): se o texto do letreiro crescer/encolher, escale p/ manter a mesma velocidade (~129 px/s em tela de 1440: 46 s com "Esquenta Black · 75% OFF · De/Por · boleto em dezembro · 16/11"; 33,4 s com "Black Friday · Adesão zero · boleto em janeiro"; 39,7 s sem o prazo; 43,7 s com "Black Friday · 75% OFF na adesão · De/Por · boleto em janeiro · Válido até 30/11")
+    const loop = gsap.to(track, { xPercent: -25, ease: 'none', duration: 46, repeat: -1 }); // a duração acompanha a largura do grupo (linha da oferta + benefícios): se o texto do letreiro crescer/encolher, escale p/ manter a mesma velocidade (~129 px/s em tela de 1440: 46 s com "Esquenta Black · 75% OFF · De/Por · boleto em dezembro · 16/11"; 33,4 s com "Black Friday · Adesão zero · boleto em janeiro"; 39,7 s sem o prazo; 43,7 s com "Black Friday · 75% OFF na adesão · De/Por · boleto em janeiro · Válido até 30/11"; 46 s com "Comece 2027 protegido · 75% OFF na adesão · De/Por · boleto em janeiro · Válido até 31/12")
     let ts = 1, dir = 1;
     ScrollTrigger.create({
       onUpdate: (self) => {
@@ -719,6 +728,7 @@
     mm.add('(min-width: 980px) and (min-height: 620px)', () => {
       const section = $('#estilos'), pin = $('#stylesPin'), rail = $('#stylesRail'), trackEl = $('#stylesTrack'), progress = $('#stylesBar');
       if (!section) return; // página sem a seção de estilos (ex.: /black/)
+      if (document.body.classList.contains('v3')) return; // visual V3: a faixa de modelos rola na horizontal sozinha (sem fixar a tela)
       section.classList.add('is-hpin');
       const cs = () => getComputedStyle(rail);
       const dist = () => Math.max(0, trackEl.offsetWidth + parseFloat(cs().paddingLeft) + parseFloat(cs().paddingRight) - window.innerWidth);

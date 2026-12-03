@@ -1,6 +1,6 @@
 # Unimotos · Landing pages de campanha (proteção veicular)
 
-Duas páginas de campanha, no mesmo visual da arte da campanha (vermelho e preto, cartão branco de benefícios, escudo neon, selo de preço), com o **formulário de cotação pela placa no topo da página**, ao lado do título:
+Duas páginas de campanha, no visual V3 (topo claro com menu branco e formulário preto, restante escuro, vermelho como cor de destaque), com o **formulário de cotação pela placa no topo da página**, ao lado do título:
 
 | Rota | Página |
 |---|---|
@@ -11,15 +11,20 @@ Duas páginas de campanha, no mesmo visual da arte da campanha (vermelho e preto
 HTML/CSS/JS puros, sem dependências para instalar (GSAP e Lenis estão em `assets/vendor/`). Um servidor Node mínimo
 (`scripts/serve.js`) entrega as páginas e recebe o formulário em `/api/lead`, que encaminha o lead ao **Power CRM**.
 
-### Trocar a oferta da campanha (hoje: Black Friday)
+### Trocar a oferta da campanha (hoje: dezembro, "Comece 2027 protegido")
 
 O texto da oferta é HTML fixo (não depende de JavaScript), então uma troca mexe nestes lugares — em `motos/` e `carros/`:
 
-- **Selo** (medalhão SVG do herói): anel que gira (`.bs-ring`), palavra pequena em vermelho (`.bs-esq`) e palavra grande (`.bs-blk`, com `textLength` para caber no círculo) e o texto para leitor de tela (`.bseal__sr`).
-- **Herói** (`#offer`): `.black__lead` (frase), `.black__deal` (preço *De* riscado → *Por*, com texto escondido para leitor de tela) e `.black__until` (prazo — hoje "Válido até dia 30/11", ver abaixo).
-- **Letreiro** (`#marqueeTrack`): 4 linhas iguais da oferta. Se o texto ficar mais longo/curto, ajuste a `duration` do letreiro em `js/main.js` (medido: ~129 px/s numa tela de 1440 px — 46 s com "Esquenta Black · 75% OFF · De/Por · boleto em dezembro · 16/11"; 33,4 s com "Black Friday · Adesão zero · boleto em janeiro"; 39,7 s com "Black Friday · 75% OFF na adesão · De R$ 200 por R$ 50 · boleto em janeiro"; 43,7 s com o prazo "Válido até 30/11" no fim, que é o atual) para manter a velocidade.
-- **Faixa do CTA final**: `.blackbar__deal` e `.blackbar__note` (onde vai a data de fechamento).
-- **Prazo**: hoje a oferta vale **até 30/11/2026** (herói: pílula `<p class="black__until">Válido até dia 30/11</p>` depois do `.black__deal`; letreiro: item "Válido até 30/11"; faixa final: `<b>Válido até dia 30/11.</b>` no início do `.blackbar__note`). Nada apaga a data sozinho: **depois de 30/11 retire os três trechos** (e, no `js/main.js`, volte a `duration` para ~39,7 s) ou troque pela nova data. Histórico: a oferta de 16/11 ficou no ar vencida por 8 dias até ser trocada em 24/11/2026.
+- **Título** (`h1.hh1#heroTitle`): "Comece 2027 protegido." + `<em>` "Primeiro boleto em janeiro.". No desktop cada frase fica numa linha (`white-space: nowrap` e `font-size` em `clamp`, testado de 660 a 1920 px); no celular quebra em quatro linhas. Subtítulo em `.hsub`.
+- **Preço** (`.hprice`): `.hprice__main` ("Adesão por apenas" + `<b><i>R$</i>50</b>`) e `.hprice__side` (De R$ 200 riscado · 75% OFF · na adesão).
+- **Calendário** (`.hcal`): cartão pequeno `.bcal.bcal--mini` que rasga "Dezembro / 31" em duas metades e mostra "Janeiro / 2027 / Protegido" (HTML + CSS puros; só `transform`/`opacity`, uma vez; clique ou "Rever animação" repete, pela classe `.is-go` em `js/main.js`; com "reduzir movimento" abre direto em janeiro). O "31" e o "Quinta-feira" amarram ao prazo: **se a data de fechamento mudar, troque também o dia e o dia da semana do calendário** (`.bcal__d`, `.bcal__w`). Ao lado: "Oferta especial · Válida até 31/12".
+- **Letreiro** (`#marqueeTrack`): hoje escondido pelo visual V3 (`.marquee { display: none }`), mas o HTML continua, com 4 linhas iguais da oferta. Se voltar a aparecer e o texto mudar, ajuste a `duration` em `js/main.js` (~129 px/s numa tela de 1440 px; hoje 46 s).
+- **Faixa do CTA final** (`.blackbar`): `.blackbar__brand` (Comece 2027 Protegido), `.blackbar__deal` e `.blackbar__note` (onde vai a data de fechamento).
+- **Prazo**: hoje a oferta vale **até 31/12/2026** (herói: "Válida até 31/12" ao lado do calendário; letreiro: item "Válido até 31/12"; faixa final: `<b>Válido até dia 31/12.</b>`). **A data 31/12 foi suposta, não informada pela associação: confirmar com o regulamento.** Nada apaga a data sozinho: depois do prazo, retire ou troque esses trechos.
+
+### Visual V3 (aprovado em 03/12/2026)
+
+A classe `v3` no `<body>` (só em `/motos/` e `/carros/`) liga o bloco "VISUAL V3" no fim de `css/style.css`: menu branco com o logo oficial de letras pretas (`assets/brand/logo-original.png`; o rodapé escuro usa `logo-dark.png`), fundo do topo claro, **formulário preto** com uma luz vermelha percorrendo a borda e o restante da página escuro. A luz é um anel de 3 px (máscara) com `conic-gradient` animado por `@property --aformAng`: corre o tempo todo, mas um triângulo (canto superior esquerdo, superior direito, inferior direito) deixa visível só a metade de cima/direita, então ela nasce no canto superior esquerdo, some no inferior direito e dá a volta "invisível" (8 s por volta; escondida com "reduzir movimento"). A faixa de modelos rola na horizontal sozinha (o `js/main.js` não a prende quando há `.v3`). O bloco "V3 — correções" neutraliza regras antigas do site que a prévia de design não tinha.
 
 ## Como o lead chega ao CRM (e por que o token nunca vai ao navegador)
 
@@ -180,7 +185,7 @@ supabase/migrations/            SQL do gatilho (Database Webhook) que aciona a f
 ## Antes de rodar campanha
 
 1. **WhatsApp**: `js/config.js → whatsapp` está com número de teste (`5500000000000`). Trocar pelo real.
-2. **Conferir com o cliente** os textos e números baseados no site institucional da associação: *15 anos, +5.000 veículos reparados,
+2. **Conferir com o cliente** os textos e números baseados no site institucional da associação: *+20 anos de história (pedido do cliente em 03/12/2026; o site institucional ainda diz 15), +5.000 veículos reparados,
    +4.800 indenizações pagas* (`stats`), endereço, coberturas (roubo e furto, colisão, incêndio, fenômenos naturais, perda total),
    "Pagamos 100% da FIPE" e "Guincho todo o Brasil" (vieram da arte da campanha), "sem análise de perfil", carro reserva e KM livre "conforme o plano". Aviso legal no rodapé:
    associação de proteção veicular, **não é seguro**, Lei Complementar nº 213/2025.

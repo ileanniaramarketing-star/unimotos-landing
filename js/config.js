@@ -62,7 +62,7 @@ window.UNI_CONFIG = {
   // ⚠️ Retirados do site institucional da associação: CONFIRMAR com o cliente antes de publicar.
   // Para esconder a seção, deixe a lista vazia: stats: []
   stats: [
-    { value: 15, prefix: "", suffix: "", label: "anos de história" },
+    { value: 20, prefix: "+", suffix: "", label: "anos de história" },
     { value: 5000, prefix: "+", suffix: "", label: "veículos reparados" },
     { value: 4800, prefix: "+", suffix: "", label: "indenizações pagas" }
   ],
