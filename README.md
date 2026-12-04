@@ -70,6 +70,14 @@ pra isso — quem decide o vendedor da vez também é aqui, antes de mandar a co
   pode desligar isso sozinho — é uma decisão de segurança). Pra cadastro com acesso IMEDIATO (sem confirmar
   e-mail), desligue em **Supabase → Authentication → Settings → "Confirm email"**.
   Criar/resetar uma conta manualmente (sem passar pela tela): Supabase → Authentication → Users → "Add user".
+  **Esqueci minha senha** (na própria tela de login): a pessoa informa o e-mail → o navegador pede ao Supabase
+  (`POST /auth/v1/recover`, mesma chave pública) → o Supabase manda o link por e-mail → o link volta para
+  `/painel/login#…type=recovery`, que abre a tela "Criar nova senha" (NÃO entra sozinho) → grava com
+  `PUT /auth/v1/user` e abre a sessão do painel com o mesmo token. Nada mudou no servidor. Requisitos no Supabase:
+  `https://campanhas.unimotoscarbrasil.com.br/painel/login` na lista **Authentication → URL Configuration → Redirect URLs**
+  (o e-mail de confirmação de cadastro já usa o mesmo endereço) e, se quiser o e-mail em português, o modelo
+  **Reset Password** em Authentication → Email Templates (o padrão do Supabase é em inglês). O link vale ~1 h e o
+  Supabase limita os pedidos de e-mail por conta (≈1 por minuto).
 - **Sessão**: cookie assinado (HttpOnly, só HTTP — nenhum JS lê), dura 12h. Reiniciar o servidor não desconecta ninguém;
   trocar `PAINEL_SESSION_SECRET` desconecta todo mundo de uma vez (útil se alguém sair da equipe).
 - **Aba Leads**: nome, telefone, placa, veículo, UTMs (`utm_source/campaign/content`), **GCLID** (clique do Google Ads) e

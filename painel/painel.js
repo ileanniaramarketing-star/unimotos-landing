@@ -30,30 +30,47 @@
    * ------------------------------------------------------------------ */
   function initLogin() {
     const form = $('#loginForm'); if (!form) return;
-    const btn = $('#loginBtn'), msg = $('#loginMsg'), toggle = $('#toggleModeBtn');
+    const btn = $('#loginBtn'), msg = $('#loginMsg'), toggle = $('#toggleModeBtn'), forgot = $('#forgotBtn');
     const title = $('#loginTitle'), sub = $('#loginSub');
+    const userField = $('#loginUser').closest('.painel-field'), passField = $('#loginPass').closest('.painel-field'), pass2Field = $('#loginPass2Field');
+    const passLabel = passField.querySelector('label'), passInput = $('#loginPass');
     const cfg = window.PAINEL_CONFIG || {};
-    let mode = 'login'; // 'login' | 'signup'
+    // 'login' | 'signup' | 'forgot' (pede o link por e-mail) | 'reset' (chegou pelo link do e-mail: define a nova senha)
+    let mode = 'login';
+    let recoveryToken = null; // token de acesso do link de recuperação (só na memória; nunca vai pro servidor antes da senha nova)
 
     const showMsg = (t, ok) => { msg.textContent = t; msg.className = 'painel-msg ' + (ok ? 'painel-msg--ok' : 'painel-msg--erro'); msg.hidden = false; };
 
-    function applyMode() {
-      if (mode === 'login') {
-        title.textContent = 'Painel interno'; sub.textContent = 'Entre com seu e-mail e senha.';
-        btn.textContent = 'Entrar'; toggle.textContent = 'Ainda não tem conta? Cadastre-se';
-      } else {
-        title.textContent = 'Criar conta'; sub.textContent = 'Cadastre-se para acessar o painel.';
-        btn.textContent = 'Cadastrar'; toggle.textContent = 'Já tem conta? Entrar';
-      }
-      msg.hidden = true;
+    const MODES = {
+      login:  { title: 'Painel interno', sub: 'Entre com seu e-mail e senha.', btn: 'Entrar', toggle: 'Ainda não tem conta? Cadastre-se' },
+      signup: { title: 'Criar conta', sub: 'Cadastre-se para acessar o painel.', btn: 'Cadastrar', toggle: 'Já tem conta? Entrar' },
+      forgot: { title: 'Recuperar senha', sub: 'Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.', btn: 'Enviar link de recuperação', toggle: 'Voltar para o login' },
+      reset:  { title: 'Criar nova senha', sub: 'Escolha a nova senha para acessar o painel.', btn: 'Salvar nova senha', toggle: '' }
+    };
+    // keepMsg: mantém a mensagem que acabou de ser mostrada (ex.: "link enviado") em vez de limpá-la
+    function applyMode(keepMsg) {
+      const m = MODES[mode];
+      title.textContent = m.title; sub.textContent = m.sub; btn.textContent = m.btn; toggle.textContent = m.toggle;
+      userField.hidden = mode === 'reset';
+      passField.hidden = mode === 'forgot';
+      pass2Field.hidden = mode !== 'reset';
+      passLabel.textContent = mode === 'reset' ? 'Nova senha' : 'Senha';
+      passInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+      forgot.hidden = mode !== 'login';
+      toggle.hidden = mode === 'reset';
+      const rs = $('#resendBtn'); if (rs) rs.hidden = true;
+      if (mode === 'reset' || mode === 'forgot') { passInput.value = ''; $('#loginPass2').value = ''; }
+      if (!keepMsg) msg.hidden = true;
     }
     toggle.addEventListener('click', () => { mode = mode === 'login' ? 'signup' : 'login'; applyMode(); });
+    forgot.addEventListener('click', () => { mode = 'forgot'; applyMode(); $('#loginUser').focus(); });
+    applyMode();
 
-    // pede ao Supabase Auth pra criar a conta ou entrar numa já existente
+    // pede ao Supabase Auth pra criar a conta, entrar numa já existente ou mandar o e-mail de recuperação
     async function supabaseAuth(path, email, password, extra) {
       // redirect_to explícito: o link do e-mail volta pra tela de login do painel (não pra "/")
       const sep = path.includes('?') ? '&' : '?';
-      const url = cfg.supabaseUrl + '/auth/v1/' + path + (path.startsWith('signup') || path === 'resend' ? sep + 'redirect_to=' + encodeURIComponent(location.origin + '/painel/login') : '');
+      const url = cfg.supabaseUrl + '/auth/v1/' + path + (path.startsWith('signup') || path === 'resend' || path === 'recover' ? sep + 'redirect_to=' + encodeURIComponent(location.origin + '/painel/login') : '');
       const r = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey },
@@ -80,13 +97,17 @@
       };
     }
 
-    // link de confirmação do e-mail volta pra cá com o token no #hash (ou um erro, se o link venceu):
-    // entra direto, sem pedir senha de novo.
+    // link do e-mail volta pra cá com o token no #hash (ou um erro, se o link venceu).
+    //  - recuperação de senha (type=recovery): NÃO entra sozinho; pede a nova senha (modo 'reset').
+    //  - confirmação de cadastro: entra direto, sem pedir senha de novo.
     const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (hash.get('access_token') || hash.get('error_code')) {
       history.replaceState(null, '', location.pathname);
-      if (hash.get('error_code')) showMsg('Esse link de confirmação venceu ou já foi usado. Tente entrar com e-mail e senha; se não der, cadastre-se de novo.');
-      else {
+      if (hash.get('error_code')) showMsg('Esse link venceu ou já foi usado. Se você esqueceu a senha, clique em "Esqueci minha senha" para receber um link novo; se era a confirmação do cadastro, tente entrar com e-mail e senha.');
+      else if (hash.get('type') === 'recovery') {
+        recoveryToken = hash.get('access_token');
+        mode = 'reset'; applyMode(); passInput.focus();
+      } else {
         fetch('/api/painel/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessToken: hash.get('access_token') }) })
           .then((r) => { if (r.ok) location.href = '/painel/'; else showMsg('E-mail confirmado! Agora entre com seu e-mail e senha.', true); })
           .catch(() => showMsg('E-mail confirmado! Agora entre com seu e-mail e senha.', true));
@@ -100,6 +121,43 @@
       try {
         if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { showMsg('O painel ainda não foi configurado.'); return; }
 
+        // ---- "Esqueci minha senha": o Supabase manda o e-mail com o link (resposta é a mesma exista a conta ou não) ----
+        if (mode === 'forgot') {
+          if (!/^\S+@\S+\.\S+$/.test(email)) { showMsg('Informe o e-mail da sua conta.'); return; }
+          const res = await supabaseAuth('recover', email);
+          if (res.ok) showMsg('Pronto! Se esse e-mail tiver conta no painel, enviamos um link para criar uma nova senha. Confira também a caixa de spam. O link vale por cerca de 1 hora.', true);
+          else if (res.status === 429) showMsg('Você pediu e-mails demais. Aguarde alguns minutos e tente de novo.');
+          else showMsg('Não deu para enviar o e-mail agora. Tente novamente.');
+          return;
+        }
+
+        // ---- chegou pelo link do e-mail: grava a nova senha e já entra ----
+        if (mode === 'reset') {
+          const p2 = $('#loginPass2').value;
+          if (!recoveryToken) { mode = 'forgot'; applyMode(); showMsg('Esse link não vale mais. Peça um novo abaixo.'); return; }
+          if (pass.length < 6) { showMsg('A nova senha precisa ter pelo menos 6 caracteres.'); return; }
+          if (pass !== p2) { showMsg('As duas senhas não são iguais.'); return; }
+          const up = await fetch(cfg.supabaseUrl + '/auth/v1/user', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + recoveryToken },
+            body: JSON.stringify({ password: pass })
+          });
+          const uj = await up.json().catch(() => ({}));
+          if (!up.ok) {
+            const code = uj.error_code || uj.code || '', m = uj.msg || uj.error_description || '';
+            if (code === 'same_password' || /different from the old/i.test(m)) showMsg('Escolha uma senha diferente da anterior.');
+            else if (code === 'weak_password' || /password/i.test(m) && up.status === 422) showMsg('Essa senha é fraca demais. Use mais caracteres, misturando letras e números.');
+            else if (up.status === 401 || up.status === 403) { recoveryToken = null; mode = 'forgot'; applyMode(); showMsg('Esse link venceu ou já foi usado. Peça um novo abaixo.'); }
+            else showMsg('Não deu para salvar a nova senha agora. Tente novamente.');
+            return;
+          }
+          const tk = recoveryToken; recoveryToken = null;
+          const ses = await fetch('/api/painel/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessToken: tk }) }).catch(() => null);
+          if (ses && ses.ok) { location.href = '/painel/'; return; }
+          mode = 'login'; applyMode(); showMsg('Senha alterada! Agora entre com a nova senha.', true);
+          return;
+        }
+
         let accessToken = null;
         if (mode === 'signup') {
           const res = await supabaseAuth('signup', email, pass);
@@ -111,7 +169,7 @@
             return;
           }
           if (res.data && res.data.access_token) accessToken = res.data.access_token;
-          else { showMsg('Conta criada! Confira seu e-mail para confirmar antes de entrar.', true); mode = 'login'; applyMode(); return; }
+          else { mode = 'login'; applyMode(); showMsg('Conta criada! Confira seu e-mail para confirmar antes de entrar.', true); return; }
         } else {
           const res = await supabaseAuth('token?grant_type=password', email, pass);
           if (!res.ok) {

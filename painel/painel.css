@@ -23,6 +23,7 @@
 .painel-msg--ok { background: rgba(60, 200, 120, .12); border: 1px solid rgba(60, 200, 120, .4); color: #9be8bb; }
 .painel-link { display: block; width: 100%; margin-top: 14px; padding: 0; border: 0; background: none; color: var(--muted); font: 600 .85rem var(--f-body); text-align: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .painel-link:hover { color: #fff; }
+.painel-link[hidden] { display: none; }
 
 /* ---------- estrutura do painel (topo + abas) ---------- */
 body.painel-shell { display: flex; flex-direction: column; min-height: 100svh; }
