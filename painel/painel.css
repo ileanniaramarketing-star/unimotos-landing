@@ -47,6 +47,13 @@ body.painel-shell { display: flex; flex-direction: column; min-height: 100svh; }
 .painel-filters select, .painel-filters input { height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: #fff; font: 600 .86rem var(--f-body); }
 .painel-filters button { height: 40px; padding: 0 20px; border-radius: 10px; border: 0; background: var(--red); color: #fff; font-weight: 800; font-size: .86rem; cursor: pointer; }
 .painel-filters button:hover { background: var(--red-hot); }
+/* campos de data: calendário e ícone no tema escuro; o campo inteiro abre o calendário (painel.js) */
+.painel-filters input[type="date"] { color-scheme: dark; cursor: pointer; }
+/* atalhos de período: no celular quebram em linhas (rolar para o lado esconderia opções) */
+@media (max-width: 700px) {
+  .seg.seg--periodo { display: flex; flex-wrap: wrap; width: 100%; }
+  .seg.seg--periodo button { flex: 1 1 auto; height: 40px; }
+}
 .painel-count { color: var(--muted); font-size: .82rem; margin-bottom: 14px; }
 
 /* ---------- tabela de leads ---------- */
@@ -130,6 +137,7 @@ table.painel-table { width: 100%; border-collapse: collapse; font-size: .85rem; 
 @media (max-width: 700px) {
   .painel-top, .painel-tabs, .painel-body { padding-left: 18px; padding-right: 18px; }
   .painel-top { flex-wrap: wrap; row-gap: 10px; }
+  .painel-tab { padding-left: 14px; padding-right: 14px; } /* as 3 abas cabem até em 320 px */
 }
 .painel-export { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: #fff; font-weight: 800; font-size: .86rem; text-decoration: none; }
 .painel-export:hover { background: rgba(255, 255, 255, .1); }

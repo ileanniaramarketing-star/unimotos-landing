@@ -507,9 +507,42 @@
       const c = l.crm;
       return c && c.vendaEm ? cell(fmtDay(c.vendaEm), 'crm-venda') : cell('', 'muted');
     }
+    // ----- período (De/Até): mês vigente por padrão, atalhos prontos e calendário ao clicar no campo -----
+    // "hoje" é o dia em Brasília, o mesmo fuso que o servidor usa para cortar o período
+    function hojeBR() {
+      const p = {};
+      for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
+      return { a: Number(p.year), m: Number(p.month), d: Number(p.day) };
+    }
+    const isoDia = (a, m, d) => new Date(Date.UTC(a, m - 1, d)).toISOString().slice(0, 10); // dia/mês fora da faixa "viram" sozinhos
+    const PERIODOS = {
+      hoje: ({ a, m, d }) => [isoDia(a, m, d), isoDia(a, m, d)],
+      mes: ({ a, m, d }) => [isoDia(a, m, 1), isoDia(a, m, d)],
+      mesPassado: ({ a, m }) => [isoDia(a, m - 1, 1), isoDia(a, m, 0)],
+      dias90: ({ a, m, d }) => [isoDia(a, m, d - 89), isoDia(a, m, d)],
+      tudo: () => ['', '']
+    };
+    // onSet: roda sempre que um atalho preenche as datas; onPick: só quando a pessoa clica (recarrega os dados)
+    function initPeriodo(form, group, onSet, onPick) {
+      const de = form.elements.from, ate = form.elements.to;
+      const marcar = (nome) => $$('button', group).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.periodo === nome)));
+      const aplicar = (nome) => { [de.value, ate.value] = PERIODOS[nome](hojeBR()); marcar(nome); if (onSet) onSet(); };
+      group.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-periodo]'); if (!b) return;
+        aplicar(b.dataset.periodo); onPick();
+      });
+      for (const campo of [de, ate]) {
+        campo.addEventListener('input', () => marcar(null)); // data escolhida à mão: nenhum atalho fica marcado
+        campo.addEventListener('click', () => { try { campo.showPicker(); } catch (e) { /* sem suporte: o ícone do campo continua abrindo */ } });
+      }
+      aplicar('mes');
+    }
+
+    let leadsPedido = 0, relatorioPedido = 0; // clicando rápido nos atalhos, só a resposta do último pedido vale
     async function loadLeads() {
+      const pedido = ++leadsPedido;
       const data = await api('/api/painel/leads?' + paramsFrom(leadsForm).toString());
-      if (!data) return;
+      if (!data || pedido !== leadsPedido) return;
       body.textContent = '';
       countEl.textContent = data.total + (data.total === 1 ? ' lead encontrado' : ' leads encontrados') + (data.leads.length < data.total ? ' (mostrando os ' + data.leads.length + ' mais recentes)' : '');
       empty.hidden = data.leads.length > 0;
@@ -530,7 +563,9 @@
     const exportLink = $('#leadsExport');
     const syncExport = () => { const q = paramsFrom(leadsForm).toString(); exportLink.href = '/api/painel/leads.csv' + (q ? '?' + q : ''); };
     leadsForm.addEventListener('input', syncExport); leadsForm.addEventListener('change', syncExport); syncExport();
-    leadsForm.addEventListener('submit', (e) => { e.preventDefault(); loadLeads().catch(() => { countEl.textContent = 'Não deu para carregar os leads agora.'; }); });
+    const recarregarLeads = () => loadLeads().catch(() => { countEl.textContent = 'Não deu para carregar os leads agora.'; });
+    leadsForm.addEventListener('submit', (e) => { e.preventDefault(); recarregarLeads(); });
+    initPeriodo(leadsForm, $('#leadsPeriodo'), syncExport, recarregarLeads);
 
     // ----- RELATÓRIOS -----
     const reportForm = $('#reportFilters');
@@ -545,8 +580,9 @@
       }
     }
     async function loadReports() {
+      const pedido = ++relatorioPedido;
       const data = await api('/api/painel/relatorios?' + paramsFrom(reportForm).toString());
-      if (!data) return;
+      if (!data || pedido !== relatorioPedido) return;
       $('#repTotal').firstChild.textContent = data.total;
       $('#repTotalSub').textContent = data.total === 1 ? 'lead no período' : 'leads no período';
       const f1 = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-BR');
@@ -573,6 +609,7 @@
       renderFunil(data);
     }
     reportForm.addEventListener('submit', (e) => { e.preventDefault(); loadReports().catch(() => {}); });
+    initPeriodo(reportForm, $('#reportPeriodo'), null, () => loadReports().catch(() => {}));
 
     /* ---------------------------------------------------------------- *
      * FUNIL DE VENDAS (Power CRM) — aba Relatórios
@@ -710,6 +747,14 @@
         };
         const m = MSG[a.motivo] || MSG.sem_dados;
         empty.append(el('b', '', m[0]), document.createTextNode(m[1]));
+        return;
+      }
+      // período inteiro depois da última sincronização: "R$ 0,00" pareceria que nada foi gasto
+      const deFiltro = reportForm.elements.from.value;
+      const sincDia = a.atualizadoEm ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date(a.atualizadoEm)) : '';
+      if (deFiltro && sincDia && deFiltro > sincDia) {
+        bodyEl.hidden = true; empty.hidden = false; empty.textContent = '';
+        empty.append(el('b', '', 'O gasto deste período ainda não foi sincronizado.'), document.createTextNode('A última sincronização foi em ' + brDia(sincDia) + '. No computador da gestão, rode "npm run ads:sync" para buscar o gasto do Meta e do Google.'));
         return;
       }
       empty.hidden = true; bodyEl.hidden = false;
