@@ -1,0 +1,4 @@
+{
+  "_nota": "SHA-256 da senha usada pelo script da planilha (POST /api/lead-planilha). A senha em si NÃO fica no repositório. Para trocar: gere outra, atualize o hash aqui e o script na planilha.",
+  "segredoSha256": "ef789b969fa7092029b7a5d5a81265c1633c14a9623d5f5064ca29fb151ab815"
+}

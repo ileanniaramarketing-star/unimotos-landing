@@ -15,6 +15,7 @@ const { processPageView } = require('./lib/pageview');
 const { status: crmStatus } = require('./lib/powercrm');
 const auth = require('./lib/auth');
 const store = require('./lib/store');
+const planilha = require('./lib/planilha');
 const crmsync = require('./lib/crmsync');
 const disparo = require('./lib/disparo');
 const zapi = require('./lib/zapi');
@@ -108,6 +109,20 @@ async function api(req, res, p) {
     } catch (e) {
       if (e.code === 413) { res.setHeader('Connection', 'close'); res.once('finish', () => req.destroy()); }
       return json(res, e.code || 400, { ok: false, error: e.message === 'too_large' ? 'too_large' : 'invalid' });
+    }
+  }
+  // Formulário do Meta: o script da planilha chama aqui (sem navegador, então autentica por segredo e não por origem)
+  if (p === '/api/lead-planilha') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'method_not_allowed' });
+    if (!planilha.authorized(req.headers['x-planilha-segredo'])) return json(res, 401, { ok: false, error: 'not_authorized' });
+    if (!/^application\/json/i.test(req.headers['content-type'] || '')) return json(res, 415, { ok: false, error: 'unsupported_media_type' });
+    try {
+      const out = await planilha.processRow(await readJson(req, 8 * 1024));
+      return json(res, out.status, out.body);
+    } catch (e) {
+      if (e.code) return json(res, e.code, { ok: false, error: 'invalid' });
+      console.error('[planilha]', e.message);
+      return json(res, 502, { ok: false, error: 'store_unavailable' }); // o script tenta de novo
     }
   }
   // PageView pro Meta Conversions API (espelha o fbq('track','PageView') do navegador, com dedup por eventId)

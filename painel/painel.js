@@ -551,7 +551,7 @@
         tr.append(
           cell(fmtDate(l.ts)), cell(l.nome), cell(fmtPhone(l.telefone)), cell(l.placa), cell(l.veiculo === 'carro' ? 'Carro' : 'Moto'),
           situacaoCell(l), etapaCell(l), motivoCell(l),
-          cell(l.origem_form === 'whatsapp' ? 'Pop-up WhatsApp' : 'Site'), cell(l.cta), cell(l.utm_source), cell(l.utm_medium), cell(l.utm_campaign), cell(l.utm_content), cell(l.utm_term), cell(l.placement), cell(l.keyword), cell(l.act_id), cell(l.utm_id), cell(l.gclid), cell(l.fbclid),
+          cell(l.origem_form === 'whatsapp' ? 'Pop-up WhatsApp' : l.origem_form === 'meta_form' ? 'Formulário Meta' : 'Site'), cell(l.cta), cell(l.utm_source), cell(l.utm_medium), cell(l.utm_campaign), cell(l.utm_content), cell(l.utm_term), cell(l.placement), cell(l.keyword), cell(l.act_id), cell(l.utm_id), cell(l.gclid), cell(l.fbclid),
           cell(l.seller), statusBadge(l.status),
           truncCell(l.crm && l.crm.plano, 'col-crm-start', true), moneyCell(l, 'mensalidade'), moneyCell(l, 'adesao'), vendaCell(l),
           truncCell(l.crm && l.crm.tags && l.crm.tags.length ? l.crm.tags.join(' · ') : '', '', true)

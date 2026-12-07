@@ -104,6 +104,12 @@ async function recordCreated(lead, seller, statusValue) {
   return rows[0] && rows[0].id;
 }
 
+// lead já importado? (formulários que chegam pela planilha: "pagina" guarda o código do lead no Meta)
+async function findByPagina(pagina) {
+  const res = await sb('/' + TABLE + '?select=id,vendedor&pagina=eq.' + encodeURIComponent(pagina) + '&limit=1');
+  return (await res.json())[0] || null;
+}
+
 // evento "status": o resultado do envio ao CRM (imediato ou, para retries, mais tarde).
 // extra.quotationCode/negotiationCode (só vêm quando status='sent'): código da cotação/negociação
 // no Power CRM, guardado pra depois dar pra conferir lá se aquele lead foi vendido ou não.
@@ -365,7 +371,7 @@ async function aggregate(opts) {
   const rows = raw.map((r) => ({
     campId: ads ? ads.model.resolveCampaign(r.utm_id, r.utm_campaign) : null, adKey: ads ? ads.model.resolveAd(r.utm_content) : null,
     veiculo: r.veiculo, utm_source: r.utm_source, utm_medium: r.utm_medium, utm_campaign: r.utm_campaign, utm_content: r.utm_content, utm_term: r.utm_term, act_id: r.act_id, placement: r.placement, keyword: r.keyword,
-    origem_form: r.origem_form === 'whatsapp' ? 'Pop-up do WhatsApp' : 'Formulário do site', cta: r.cta, crmOrigin: r.crm_origem, seller: r.vendedor, status: r.status,
+    origem_form: r.origem_form === 'whatsapp' ? 'Pop-up do WhatsApp' : r.origem_form === 'meta_form' ? 'Formulário do Meta' : 'Formulário do site', cta: r.cta, crmOrigin: r.crm_origem, seller: r.vendedor, status: r.status,
     crmCode: !!r.crm_negotiation_code, sync: r.crm_sync_em, situacao: r.crm_situacao, etapa: r.crm_etapa, etapaCod: r.crm_etapa_cod, motivo: r.crm_motivo,
     tags: r.crm_tags || [], mensal: Number(r.crm_mensalidade) || 0, adesao: Number(r.crm_adesao) || 0, vistoria: r.crm_vistoria_em
   }));
@@ -467,4 +473,4 @@ async function countsBySeller(veiculo, desde) {
   return counts;
 }
 
-module.exports = { upsertAdSpend, adSpendInfo, isAdsMissing, recordCreated, recordStatus, listLeads, exportCsv, aggregate, countsBySeller, CRM_COLS, leadsForCrmSync, applyCrm, crmStatus, isSchemaMissing };
+module.exports = { findByPagina, upsertAdSpend,adSpendInfo, isAdsMissing, recordCreated, recordStatus, listLeads, exportCsv, aggregate, countsBySeller, CRM_COLS, leadsForCrmSync, applyCrm, crmStatus, isSchemaMissing };
