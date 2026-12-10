@@ -15,6 +15,7 @@ const store = require('./store');
 
 const CFG_PATH = process.env.PLANILHA_CONFIG || path.join(__dirname, '..', '..', 'config', 'planilha.json'); // PLANILHA_CONFIG: só testes
 const PLATE = /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/; // AAA0000 e AAA0A00
+const PLATAFORMAS = { ig: 'Instagram', instagram: 'Instagram', fb: 'Facebook', facebook: 'Facebook', wa: 'WhatsApp', whatsapp: 'WhatsApp', msg: 'Messenger', messenger: 'Messenger', an: 'Audience Network' };
 
 const clean = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 // o Meta prefixa os códigos na planilha: "l:123" (lead), "c:123" (campanha)…
@@ -40,7 +41,8 @@ function parseRow(row) {
   if (!telefone) return { error: 'telefone' };
   const digitada = String(row.placa || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const tipo = String(row.tipo_veiculo || '').trim() || String(row.campaign_name || '') + ' ' + String(row.form_name || '');
-  const plataforma = String(row.platform || '').toLowerCase();
+  // coluna "platform" da planilha: onde o formulário foi preenchido (ig, fb, wa…) -> "Posicionamento" do painel
+  const plataforma = PLATAFORMAS[String(row.platform || '').trim().toLowerCase()] || clean(row.platform, 40);
   const lead = {
     tipo: 'cotacao',
     veiculo: /carro|autom[óo]vel|caminhonete|pick|utilit/i.test(tipo) ? 'carro' : 'moto',
@@ -48,9 +50,10 @@ function parseRow(row) {
     placa: PLATE.test(digitada) ? digitada : '',
     origem_form: 'meta_form',
     pagina: 'formulario-meta/' + leadId, // identifica a linha: a mesma não entra duas vezes
-    utm_source: plataforma === 'ig' ? 'instagram' : plataforma === 'fb' ? 'facebook' : 'meta',
+    utm_source: 'META', // o mesmo valor dos links dos anúncios do site: os relatórios juntam tudo em "Meta"
     utm_medium: /^true$/i.test(String(row.is_organic)) ? 'formulario_organico' : 'formulario_meta'
   };
+  if (plataforma) lead.placement = plataforma;
   // mesmos campos que os links dos anúncios usam: o painel cruza com o gasto por campanha/anúncio
   const extras = { utm_campaign: clean(row.campaign_name, 100), utm_id: idOf(row.campaign_id), utm_content: clean(row.ad_name, 100), utm_term: clean(row.adset_name, 100) };
   for (const k of Object.keys(extras)) if (extras[k]) lead[k] = extras[k];
